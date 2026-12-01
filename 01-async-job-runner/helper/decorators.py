@@ -1,19 +1,21 @@
 import datetime
 import logging
 import time
+from collections.abc import Callable
 from functools import wraps
-from typing import Type, Callable
 
 logger = logging.getLogger(__name__)
 
-def retry(times: int, delay: float, exceptions: tuple[Type[Exception]]):
+def retry(times: int, delay: float, exceptions: tuple[type[Exception]]):
+    if times <= 0:
+        raise ValueError("Количество повторов должно быть больше нуля")
     def decorator(func: Callable) -> Callable:
         @wraps(func)
         def wrapper(*args, **kwargs):
             last_error = None
             for i in range(times):
                 try:
-                    logger.warning(f"start")
+                    logger.warning("start")
                     return func(*args, **kwargs)
                 except exceptions as exc:
                     last_error = exc
