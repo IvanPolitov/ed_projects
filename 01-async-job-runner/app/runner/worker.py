@@ -1,19 +1,18 @@
 import asyncio
 
-from app.api.jobs import test_arr
 from app.enums import JobStatus
 from app.runner.manager import queue_ids
+from app.service import get_job
 
 
 async def worker():
     while True:
         job_id = await queue_ids.get()
-        current_job = None
-        for job in test_arr:
-            if job.job_id == job_id:
-                current_job = job
+        current_job = get_job(job_id)
         if current_job is None:
             continue
-        current_job.status = JobStatus.RUNNING
-        await asyncio.sleep(1)
-        current_job.status = JobStatus.COMPLETED
+        if current_job.status != JobStatus.CANCELLED:
+            current_job.status = JobStatus.RUNNING
+            await asyncio.sleep(1)
+            if current_job.status != JobStatus.CANCELLED:
+                current_job.status = JobStatus.COMPLETED
